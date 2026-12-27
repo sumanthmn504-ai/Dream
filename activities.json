@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ACT-G13-01",
+    "gradeBand": "Grades 1-3",
+    "title": "Animal Walk Warm-Up",
+    "steps": [
+      "Gather learners in a safe circle with arm's-length spacing.",
+      "Call out a gentle animal movement (slow turtle walk, frog hop, flamingo balance) for 20 seconds each.",
+      "End with 3 slow belly breaths."
+    ],
+    "adaptations": {
+      "ability": "Offer seated arm/shoulder movements or slow walking instead of hopping.",
+      "fitness": "Let learners pause to rest anytime and choose their own pace."
+    }
+  },
+  {
+    "id": "ACT-G46-01",
+    "gradeBand": "Grades 4-6",
+    "title": "Equal-Turn Passing Relay",
+    "steps": [
+      "Split the class into small teams of 4-5 with one ball (or soft rolled sock).",
+      "Every player passes to someone who has not yet held the ball before resetting the round.",
+      "Swap the leader role after each 2-minute round."
+    ],
+    "adaptations": {
+      "ability": "Allow underhand toss, roll on the ground, or bounce pass depending on comfort.",
+      "fitness": "Use walking-only lanes so the focus stays on teamwork rather than speed."
+    }
+  },
+  {
+    "id": "ACT-G710-01",
+    "gradeBand": "Grades 7-10",
+    "title": "Cooperative Station Circuit",
+    "steps": [
+      "Set up 3 no-equipment stations: shadow stepping, wall push-ups, and partner mirror stretch.",
+      "Rotate every 90 seconds so every group completes all stations together.",
+      "Close with a quick group shout-out for effort or teamwork."
+    ],
+    "adaptations": {
+      "ability": "Provide seated or low-impact variations at each station card.",
+      "fitness": "Learners pick either standard tempo or steady self-paced tempo; no timers or leaderboards."
+    }
+  }
+]
