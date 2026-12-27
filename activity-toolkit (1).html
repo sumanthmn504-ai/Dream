@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>PE Activity Toolkit and Effort Record</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:640px;padding:16px;font:17px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+h1{font-size:1.4rem}h2{font-size:1.15rem}h3{font-size:1rem}
+.c{background:#fff;border:1px solid #d5dce3;border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;margin-bottom:12px}select,button{display:block;width:100%;min-height:48px;font:inherit}
+button{background:#0b5cad;color:#fff;border:0;border-radius:8px;margin-bottom:8px}li{margin-bottom:6px}
+</style></head><body>
+<h1>PE Activity Toolkit</h1>
+<p><b>Safety:</b> clear the space, warm up first, and stop for pain, dizziness or breathing trouble. Anyone may rest at any time. A teacher supervises.</p>
+<section class=c><h2>Grades 1–3: Animal Movement Trail</h2><p><b>Needs:</b> Open floor; chalk or paper markers<br><b>Time:</b> 15 min</p><h3>Steps</h3><ol><li>Mark 4 stations in a loop, well spaced.</li><li>Each station has one move: bear walk, frog hop, crab walk, flamingo balance.</li><li>Children move round at their own pace; no racing.</li></ol><h3>Adaptations</h3><ul><li>Wheelchair or limited leg movement: do the animal with arms or upper body.</li><li>Balance difficulty: hold a wall or partner; keep both feet down.</li><li>Noise or attention needs: show picture cards and offer a quiet start.</li><li>Small space: act out each animal on the spot.</li></ul></section>
+<section class=c><h2>Grades 4–6: Cooperative Ball Pass</h2><p><b>Needs:</b> Soft ball, or cloth or paper rolled into a ball<br><b>Time:</b> 20 min</p><h3>Steps</h3><ol><li>Groups of 6–8 stand or sit in a circle.</li><li>Pass so everyone touches the ball once.</li><li>The group counts its passes together and tries a new way of passing.</li></ol><h3>Adaptations</h3><ul><li>Limited grip or reach: roll the ball, or use a larger, softer one.</li><li>Low vision: bright or rattling ball; say the name before passing.</li><li>Hearing difficulty: agree on a hand signal before each pass.</li><li>Seated players: the whole circle sits.</li></ul></section>
+<section class=c><h2>Grades 7–10: Choose-Your-Level Circuit</h2><p><b>Needs:</b> Open floor, wall, chairs<br><b>Time:</b> 20 min</p><h3>Steps</h3><ol><li>Set up 4 stations: squat, push, step, balance.</li><li>Each student picks level 1, 2 or 3 at every station (for example chair sit-to-stand, squat, slow squat).</li><li>Work 40 seconds, rest 20; change level at any time.</li></ol><h3>Adaptations</h3><ul><li>Period discomfort or tiredness: level 1, walking or a rest, no reason needed.</li><li>Wheelchair users: seated punches, wall or chair presses, arm circles.</li><li>Fear of being judged: stations face outward; levels are never announced.</li><li>No equipment needed for any station.</li></ul></section>
+
+<section class=c><h2>My effort record</h2>
+<p>Private and non-ranking: no names, scores or comparison. Entries vanish when the page closes.</p>
+<form id=f>
+<label>Activity<select id=a><option>Animal Movement Trail</option><option>Cooperative Ball Pass</option><option>Choose-Your-Level Circuit</option></select></label>
+<label>My effort<select id=e><option>I tried it</option><option>I kept going</option><option>I tried something new</option><option>I chose to rest</option></select></label>
+<label>How I felt<select id=m><option>Good</option><option>Okay</option><option>Not comfortable</option></select></label>
+<button>Add entry</button></form>
+<ul id=log aria-live=polite></ul>
+<button id=clr type=button>Clear my record</button></section>
+<script>
+const $=i=>document.getElementById(i);
+$("f").onsubmit=ev=>{ev.preventDefault();const li=document.createElement("li");li.textContent=$("a").value+" | "+$("e").value+" | "+$("m").value;$("log").append(li)};
+$("clr").onclick=()=>$("log").replaceChildren();
+</script></body></html>
