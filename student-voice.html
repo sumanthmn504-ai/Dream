@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student voice: PE barriers and activity vote</title>
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#123532;--line:#b9cfcb;--go:#0b6e63;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1f1d;--card:#172c29;--ink:#e5f2ef;--line:#365550;--go:#2f9d8f}}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:34rem;margin:auto;padding:1rem;line-height:1.5}
+section{background:var(--card);border-radius:12px;padding:1rem;margin-bottom:1rem}
+fieldset{border:0;padding:0;margin:0 0 1rem}legend{font-weight:700}
+label{display:block;border:1px solid var(--line);border-radius:8px;padding:.6rem;margin:.4rem 0}
+button{font:inherit;padding:.7rem 1rem;border-radius:8px;border:1px solid var(--go);background:var(--go);color:#fff;margin:.2rem 0}
+progress{width:100%;accent-color:var(--go)}
+</style>
+</head>
+<body>
+<h1>Your voice in PE</h1>
+<p>Anonymous: no name, login or contact details. Only totals are kept. Please don't share personal or health details.</p>
+<button id="toggle" type="button">Open teacher view</button>
+
+<section id="student">
+<form id="form">
+<fieldset id="barrier"><legend>What makes it harder to join in?</legend></fieldset>
+<fieldset id="activity"><legend>Which activity would you like?</legend></fieldset>
+<button>Send my response</button>
+<p id="msg" role="status"></p>
+</form>
+</section>
+
+<section id="teacher" hidden>
+<h2>Class totals</h2>
+<p>Test data only. Results appear after 5 responses.</p>
+<div id="results"></div>
+<button id="simulate" type="button">Add 10 simulated responses</button>
+<button id="reset" type="button">Clear totals</button>
+</section>
+
+<script>
+const OPTIONS = {
+  barrier: ['Fear of being judged', 'Not enough equipment', 'Space does not feel safe', 'Discomfort during periods', 'Nothing stops me'],
+  activity: ['Football', 'Kho-kho', 'Badminton', 'Yoga', 'Dance']
+};
+const KEY = 'studentVoiceTotals';
+const $ = id => document.getElementById(id);
+const empty = () => ({ count: 0, barrier: {}, activity: {} });
+let totals = empty();
+try { totals = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) {}
+
+for (const [group, list] of Object.entries(OPTIONS))
+  for (const text of list)
+    $(group).insertAdjacentHTML('beforeend',
+      `<label><input type="radio" name="${group}" value="${text}" required> ${text}</label>`);
+
+// Only running totals are saved, never individual responses.
+function add(barrier, activity) {
+  totals.count++;
+  totals.barrier[barrier] = (totals.barrier[barrier] || 0) + 1;
+  totals.activity[activity] = (totals.activity[activity] || 0) + 1;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(totals)); } catch (e) {}
+  render();
+}
+function render() {
+  if (totals.count < 5) {
+    $('results').textContent = 'Waiting for at least 5 responses.';
+    return;
+  }
+  const titles = { barrier: 'Barriers', activity: 'Activity votes' };
+  $('results').innerHTML = `<p><b>Total responses: ${totals.count}</b></p>` +
+    Object.entries(OPTIONS).map(([group, list]) => `<h3>${titles[group]}</h3>` +
+      list.map(t => {
+        const n = totals[group][t] || 0;
+        return `<div>${t}: ${n}<progress max="${totals.count}" value="${n}"></progress></div>`;
+      }).join('')).join('');
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  add(data.get('barrier'), data.get('activity'));
+  save();
+  e.target.reset();
+  $('msg').textContent = 'Thank you. Your response was added to the totals.';
+};
+$('toggle').onclick = () => {
+  const show = $('teacher').hidden;
+  $('teacher').hidden = !show;
+  $('student').hidden = show;
+  $('toggle').textContent = show ? 'Back to student view' : 'Open teacher view';
+};
+const pick = list => list[Math.floor(Math.random() * list.length)];
+$('simulate').onclick = () => {
+  for (let i = 0; i < 10; i++) add(pick(OPTIONS.barrier), pick(OPTIONS.activity));
+  save();
+};
+$('reset').onclick = () => { totals = empty(); save(); };
+render();
+</script>
+</body>
+</html>
