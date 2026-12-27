@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonymous Student Voice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.15rem}
+button{font:inherit;min-height:48px;border-radius:8px;border:1px solid #8a97a5;padding:8px 12px;background:#fff;color:inherit;cursor:pointer}
+nav{display:flex;gap:8px;margin:12px 0}nav button{flex:1}
+[aria-pressed="true"],.primary{background:#0b5cad;color:#fff;border-color:#0b5cad}
+.primary{width:100%}
+.card,fieldset{background:#fff;border:1px solid #d5dce3;border-radius:12px;padding:14px;margin:0 0 12px}
+label{display:flex;gap:10px;align-items:center;min-height:48px}
+input{width:22px;height:22px;flex:none}
+progress{width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>Student Voice</h1>
+<p>Prototype with simulated data.</p>
+<nav>
+  <button id="sTab" aria-pressed="true">Student entry</button>
+  <button id="tTab" aria-pressed="false">Teacher totals</button>
+</nav>
+
+<section id="student">
+  <p class="card"><strong>Your answer is anonymous.</strong> We do not ask for your name, login or contact details. Only totals are counted. There is nothing to type, so please do not share private details.</p>
+  <form id="form">
+    <fieldset id="barriers"><legend>What makes it harder to join in? (choose any)</legend></fieldset>
+    <fieldset id="votes"><legend>Which activity would you like? (choose one)</legend></fieldset>
+    <button class="primary">Send anonymously</button>
+    <p id="msg" role="status"></p>
+  </form>
+</section>
+
+<section id="teacher" hidden>
+  <p>Group totals only. New answers appear in batches of 5, so one student's answer cannot be picked out.</p>
+  <p id="total"></p>
+  <div class="card"><h2>Barrier themes</h2><div id="bTotals"></div></div>
+  <div class="card"><h2>Activity votes</h2><div id="vTotals"></div></div>
+</section>
+</main>
+
+<script>
+const BARRIERS = ["Fear of being judged","Equipment is not available","The space does not feel safe","Discomfort during periods","Something else","Nothing makes it harder"];
+const VOTES = ["Animal Movement Trail","Cooperative Ball Pass","Choose-Your-Level Circuit"];
+const NONE = BARRIERS.length - 1, BATCH = 5;
+
+// Only counts are kept. No individual response, identifier or time is stored.
+const shown = {n:15, b:[5,3,2,2,1,4], v:[4,6,5]};   // simulated
+let waiting = empty();
+function empty(){return {n:0, b:BARRIERS.map(()=>0), v:VOTES.map(()=>0)}}
+
+const $ = id => document.getElementById(id);
+function option(parent,type,name,text,i){
+  const l=document.createElement("label"), x=document.createElement("input");
+  x.type=type; x.name=name; x.value=i;
+  l.append(x,text); parent.append(l);
+}
+BARRIERS.forEach((t,i)=>option($("barriers"),"checkbox","b",t,i));
+VOTES.forEach((t,i)=>option($("votes"),"radio","v",t,i));
+
+// "Nothing" cannot be combined with a barrier
+$("barriers").onchange=e=>{
+  document.querySelectorAll('[name="b"]').forEach(x=>{
+    if(x!==e.target && (+e.target.value===NONE || +x.value===NONE)) x.checked=false;
+  });
+};
+
+function totals(box,names,counts){
+  box.replaceChildren();
+  names.forEach((t,i)=>{
+    const p=document.createElement("p"), bar=document.createElement("progress");
+    bar.max=shown.n; bar.value=counts[i]; bar.setAttribute("aria-label",t);
+    p.append(`${t}: ${counts[i]}`,bar); box.append(p);
+  });
+}
+function render(){
+  $("total").textContent=`${shown.n} responses included`;
+  totals($("bTotals"),BARRIERS,shown.b);
+  totals($("vTotals"),VOTES,shown.v);
+}
+
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const b=[...document.querySelectorAll('[name="b"]:checked')];
+  const v=document.querySelector('[name="v"]:checked');
+  if(!b.length || !v){$("msg").textContent="Please choose at least one barrier option and one activity."; return}
+  waiting.n++; b.forEach(x=>waiting.b[+x.value]++); waiting.v[+v.value]++;
+  if(waiting.n===BATCH){
+    shown.n+=waiting.n;
+    waiting.b.forEach((c,i)=>shown.b[i]+=c);
+    waiting.v.forEach((c,i)=>shown.v[i]+=c);
+    waiting=empty(); render();
+  }
+  e.target.reset();
+  $("msg").textContent="Thank you. Your anonymous answer was counted.";
+};
+
+function view(teacher){
+  $("teacher").hidden=!teacher; $("student").hidden=teacher;
+  $("tTab").setAttribute("aria-pressed",teacher); $("sTab").setAttribute("aria-pressed",!teacher);
+  $("msg").textContent=""; $("form").reset();
+}
+$("sTab").onclick=()=>view(false);
+$("tTab").onclick=()=>view(true);
+render();
+</script>
+</body>
+</html>
