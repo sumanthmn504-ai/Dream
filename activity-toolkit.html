@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Toolkit and Effort Record</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.2rem}h3{font-size:1.05rem;margin-bottom:4px}
+button,select,textarea{font:inherit;min-height:48px;border-radius:8px;border:1px solid #8a97a5;padding:8px 12px;background:#fff;color:inherit}
+button{cursor:pointer}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1}
+[aria-pressed="true"],.primary{background:#0b5cad;color:#fff;border-color:#0b5cad}
+.card{background:#fff;border:1px solid #d5dce3;border-radius:12px;padding:14px;margin-bottom:12px}
+.card button,form .primary{width:100%}
+label,fieldset{display:block;margin:12px 0}
+select,textarea{width:100%}
+fieldset{border:1px solid #d5dce3;border-radius:8px}
+fieldset label{display:flex;gap:10px;align-items:center;margin:0;min-height:44px}
+input{width:22px;height:22px}
+li{margin-bottom:6px}
+.note{font-size:.95rem;color:#44515e}
+</style>
+</head>
+<body>
+<main>
+<h1>Activity Toolkit</h1>
+<p class="note">Prototype with simulated data. No student names, scores or rankings.</p>
+
+<nav class="tabs" id="bands" aria-label="Grade band"></nav>
+
+<section id="list" aria-live="polite"></section>
+
+<section id="detail" hidden>
+  <button id="back">← Back to activities</button>
+  <div class="card" id="info"></div>
+</section>
+
+<section>
+  <h2>Class effort record</h2>
+  <p class="note">Records the whole class for one activity, never one learner.</p>
+  <form id="form" class="card">
+    <label>Activity<select id="activity"></select></label>
+    <fieldset>
+      <legend>What did the class show?</legend>
+      <label><input type="checkbox" name="seen" value="Effort"> Effort</label>
+      <label><input type="checkbox" name="seen" value="Improvement"> Improvement</label>
+      <label><input type="checkbox" name="seen" value="Teamwork"> Teamwork</label>
+    </fieldset>
+    <label>Class note (optional, no names)<textarea id="note" rows="2" maxlength="200"></textarea></label>
+    <button class="primary">Save class entry</button>
+    <p id="msg" role="status"></p>
+  </form>
+  <div id="records"></div>
+</section>
+</main>
+
+<script>
+const activities = [
+ {id:"animal", band:"1–3", name:"Animal Movement Trail", time:"15 min", space:"Classroom or playground", need:"Floor space, 4 picture cards",
+  goal:"Practise balance and movement while having fun.",
+  steps:["Show 4 stations: frog, crab, bird and elephant.","Demonstrate each movement slowly.","Small groups spend 2 minutes at each station.","Finish with 3 slow breaths."],
+  adapt:{"Mobility or wheelchair":"Do the movements with arms, head or upper body.","Lower fitness":"Halve the time and rest whenever needed.","Ready for more":"Link two animal movements together.","Seeing, hearing or understanding":"Use large pictures, gestures and a partner who describes."}},
+ {id:"relay", band:"4–6", name:"Cooperative Ball Pass", time:"20 min", space:"Playground or hall", need:"1 soft ball per group",
+  goal:"Work together to keep a ball moving.",
+  steps:["Warm up with arm circles and marching for 3 minutes.","Form circles of 6 to 8.","Pass the ball so that everyone receives it once.","Each group picks one change, such as a bounce pass, and tries again.","Cool down and share one thing that helped."],
+  adapt:{"Mobility or wheelchair":"Play seated, or roll the ball across a table or floor.","Lower fitness":"Stand closer and pass more slowly.","Ready for more":"Add a second ball.","Seeing, hearing or understanding":"Use a bright or sound-making ball and call or signal before passing."}},
+ {id:"circuit", band:"7–10", name:"Choose-Your-Level Circuit", time:"30 min", space:"Hall or playground", need:"Station cards, chairs, wall space",
+  goal:"Build strength and stamina at a self-chosen level.",
+  steps:["Warm up for 5 minutes.","Set up stations: wall push, sit-to-stand, step or march, ball toss.","Each learner chooses an easy, medium or hard option.","Work 40 seconds, rest 20 seconds; do 2 rounds.","Cool down and set one personal goal for next time."],
+  adapt:{"Mobility or wheelchair":"Use seated presses, arm raises and seated ball toss.","Lower fitness":"Work 20 seconds, rest 40, do 1 round.","Ready for more":"Add a third round or slow each repetition.","Seeing, hearing or understanding":"Use demonstrations, high-contrast cards, verbal counts and a buddy."}}
+];
+
+let records = [
+ {activity:"animal", seen:["Effort"], note:"Sample: most groups tried every station.", date:"Sample"},
+ {activity:"relay", seen:["Teamwork","Improvement"], note:"Sample: passes were smoother on the second try.", date:"Sample"},
+ {activity:"circuit", seen:["Effort","Improvement"], note:"Sample: learners chose suitable levels.", date:"Sample"}
+];
+let band = "1–3";
+
+const $ = id => document.getElementById(id);
+function el(tag, text, parent){const e=document.createElement(tag); if(text) e.textContent=text; parent.appendChild(e); return e}
+
+function showList(){
+  $("detail").hidden = true;
+  $("list").hidden = false;
+  $("list").replaceChildren();
+  $("bands").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.band===band));
+  activities.filter(a=>a.band===band).forEach(a=>{
+    const card = el("div","",$("list")); card.className="card";
+    el("h2",a.name,card);
+    el("p",`Grades ${a.band} · ${a.time} · ${a.space}`,card);
+    el("button","View steps and adaptations",card).onclick=()=>showDetail(a);
+  });
+}
+
+function showDetail(a){
+  $("list").hidden = true;
+  $("detail").hidden = false;
+  const box=$("info"); box.replaceChildren();
+  el("h2",a.name,box);
+  el("p",a.goal,box);
+  el("p",`Time: ${a.time}. You need: ${a.need}.`,box);
+  el("h3","Steps",box);
+  const ol=el("ol","",box); a.steps.forEach(s=>el("li",s,ol));
+  el("h3","Ways to take part",box);
+  const ul=el("ul","",box);
+  Object.entries(a.adapt).forEach(([k,v])=>el("li",`${k}: ${v}`,ul));
+  el("p","Safety: check the space first. Anyone may rest or stop if they feel pain, dizzy or unwell.",box);
+  $("activity").value=a.id;
+}
+
+function showRecords(){
+  $("records").replaceChildren();
+  records.forEach(r=>{
+    const a=activities.find(x=>x.id===r.activity);
+    const card=el("div","",$("records")); card.className="card";
+    el("h3",`${a.name} (Grades ${a.band})`,card);
+    el("p",`Seen: ${r.seen.join(", ")} · ${r.date}`,card);
+    if(r.note) el("p",r.note,card);
+  });
+}
+
+["1–3","4–6","7–10"].forEach(b=>{
+  const btn=el("button",`Grades ${b}`,$("bands"));
+  btn.dataset.band=b;
+  btn.onclick=()=>{band=b; showList()};
+});
+activities.forEach(a=>el("option",`${a.name} (Grades ${a.band})`,$("activity")).value=a.id);
+$("back").onclick=showList;
+
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const seen=[...document.querySelectorAll('[name="seen"]:checked')].map(x=>x.value);
+  if(!seen.length){$("msg").textContent="Choose at least one: effort, improvement or teamwork."; return}
+  records.unshift({activity:$("activity").value, seen, note:$("note").value.trim(), date:new Date().toLocaleDateString("en-IN")});
+  e.target.reset();
+  $("msg").textContent="Saved. This entry clears when the page is reloaded.";
+  showRecords();
+};
+
+showList();
+showRecords();
+</script>
+</body>
+</html>
