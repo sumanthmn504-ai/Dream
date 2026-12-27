@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,sans-serif;background:#f3f7f4;color:#15291f}
+header{background:#14532d;color:#fff;padding:20px 16px}
+h1,h2,h3{line-height:1.25;margin:0 0 8px}
+header p{margin:0}
+main{max-width:640px;margin:auto;padding:16px}
+section,article{margin-bottom:28px}
+ul{list-style:none;padding:0}
+#bands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+button,select,textarea{font:inherit;width:100%;min-height:48px;padding:10px;border:2px solid #14532d;border-radius:8px;background:#fff;color:inherit}
+button{cursor:pointer}
+button[aria-pressed="true"],button[type="submit"]{background:#14532d;color:#fff}
+#list button{text-align:left;margin-bottom:8px}
+#detail{background:#fff;border-left:6px solid #d99a00;padding:16px}
+#detail li{margin-bottom:8px}
+#detail ol{padding-left:22px}
+label{display:block;margin-bottom:12px}
+fieldset{border:1px solid #9bb5a5;border-radius:8px;margin:0 0 12px}
+fieldset label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}
+input[type=checkbox]{width:22px;height:22px}
+#records li{background:#fff;padding:12px;margin-bottom:8px;border-radius:8px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #d99a00;outline-offset:2px}

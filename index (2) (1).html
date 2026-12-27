@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PE activity toolkit and effort record</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><h1>PE activity toolkit</h1><p>Pick a grade band, open an activity, then note what the class did well.</p></header>
+<main>
+  <nav id="bands" aria-label="Grade band"></nav>
+  <section aria-labelledby="list-h"><h2 id="list-h">Activities</h2><ul id="list"></ul></section>
+  <article id="detail" aria-live="polite"></article>
+  <section aria-labelledby="rec-h">
+    <h2 id="rec-h">Participation and effort record</h2>
+    <p>Class or activity level only. No student names, scores or rankings. Entries are simulated.</p>
+    <form id="form">
+      <label>Activity <select id="activity" required></select></label>
+      <label>Class <select id="cls"><option>Class A</option><option>Class B</option><option>Class C</option></select></label>
+      <label>Participation <select id="part"><option>Whole class joined</option><option>Most joined</option><option>Some joined, try another version</option></select></label>
+      <fieldset><legend>What did you notice?</legend>
+        <label><input type="checkbox" name="seen" value="Effort"> Effort</label>
+        <label><input type="checkbox" name="seen" value="Improvement"> Improvement</label>
+        <label><input type="checkbox" name="seen" value="Teamwork"> Teamwork</label>
+      </fieldset>
+      <label>Note about the class (no names) <textarea id="note" rows="3" maxlength="200"></textarea></label>
+      <button type="submit">Save entry</button>
+      <p id="msg" role="status"></p>
+    </form>
+    <ul id="records"></ul>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
