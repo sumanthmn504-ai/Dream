@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student voice and progress (prototype)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Student voice and school progress</h1>
+  <p class="sim">Prototype. All example data is simulated.</p>
+  <nav aria-label="Views">
+    <button data-view="student" aria-pressed="true">Student entry</button>
+    <button data-view="staff" aria-pressed="false">Staff view</button>
+    <button data-view="progress" aria-pressed="false">Progress</button>
+  </nav>
+</header>
+<main>
+  <section id="student">
+    <h2>Share a concern</h2>
+    <p>We do not ask for your name, contact details or account. Pick the closest choice.</p>
+    <form id="voice" autocomplete="off">
+      <fieldset id="options"><legend>What is making school harder?</legend></fieldset>
+      <button type="submit" class="primary">Send concern</button>
+    </form>
+    <p id="status" role="status"></p>
+    <p class="note">This is school information, not medical or counselling advice. If you feel unsafe or need help now, tell a trusted teacher or adult.</p>
+  </section>
+  <section id="staff" hidden>
+    <h2>Themes for staff</h2>
+    <p>A theme appears only after at least 5 responses. Individual responses and counts are not shown.</p>
+    <div id="themes"></div>
+  </section>
+  <section id="progress" hidden>
+    <h2>Problem, action and later check</h2>
+    <p>A progress check records what was looked at. It is not proof of impact.</p>
+    <div id="journeys"></div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
