@@ -1,0 +1,143 @@
+import React, { useMemo, useState } from "react";
+import {
+  CORRECTIVE_ACTIONS,
+  INITIAL_EQUAL_ACCESS_RECORDS,
+  SIMULATED_DATA_LABEL,
+} from "./equalAccessSeed";
+import { computeGapSummary, recordCorrectiveAction } from "./equalAccessFlow";
+
+export default function EqualAccessFlowView({ onComplete }) {
+  const [records, setRecords] = useState(INITIAL_EQUAL_ACCESS_RECORDS);
+  const [step, setStep] = useState("gap"); // "gap" | "action" | "progress"
+  const [selectedGrade, setSelectedGrade] = useState("Grade 6");
+  const [selectedActionId, setSelectedActionId] = useState(CORRECTIVE_ACTIONS[0].id);
+  const [anonymousNote, setAnonymousNote] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+
+  const gapSummaries = useMemo(() => computeGapSummary(records), [records]);
+
+  function handleSaveAction(e) {
+    e.preventDefault();
+    const updated = recordCorrectiveAction(records, {
+      grade: selectedGrade,
+      actionId: selectedActionId,
+      anonymousNote,
+    });
+    setRecords(updated);
+    setAnonymousNote("");
+    setStatusMessage(`Recorded action for ${selectedGrade}. Simulated progress check updated.`);
+    setStep("progress");
+    if (typeof onComplete === "function") onComplete(updated);
+  }
+
+  return (
+    <section aria-label="Equal-access PE flow" className="equal-access-flow">
+      <div role="note" className="sim-banner">
+        <strong>{SIMULATED_DATA_LABEL}</strong>
+      </div>
+
+      <header>
+        <h2>Equal-Access Flow (Playground &amp; Equipment)</h2>
+        <p>Step {step === "gap" ? "1 of 3" : step === "action" ? "2 of 3" : "3 of 3"}</p>
+      </header>
+
+      {statusMessage && <p role="status">{statusMessage}</p>}
+
+      {step === "gap" && (
+        <div>
+          <h3>1. Simulated Access Gap (By Grade &amp; Gender)</h3>
+          {gapSummaries.map((summary) => (
+            <div key={summary.grade} className="grade-card">
+              <strong>{summary.grade} — Gap: {summary.gapPct} percentage points</strong>
+              <ul>
+                {summary.groups.map((g) => (
+                  <li key={g.id}>
+                    <span>{g.gender}: {g.baselineAccessPct}%</span>
+                    <div
+                      aria-hidden="true"
+                      style={{ width: `${g.baselineAccessPct}%`, height: "8px", background: "currentColor" }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <button type="button" onClick={() => setStep("action")}>
+            Next: Select Corrective Action
+          </button>
+        </div>
+      )}
+
+      {step === "action" && (
+        <form onSubmit={handleSaveAction}>
+          <h3>2. Record Corrective Action &amp; Anonymous Student Note</h3>
+          <label>
+            Grade
+            <select value={selectedGrade} onChange={(e) => setSelectedGrade(e.target.value)}>
+              {gapSummaries.map((s) => (
+                <option key={s.grade} value={s.grade}>{s.grade}</option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Practical Action
+            <select value={selectedActionId} onChange={(e) => setSelectedActionId(e.target.value)}>
+              {CORRECTIVE_ACTIONS.map((a) => (
+                <option key={a.id} value={a.id}>{a.label}</option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Anonymous Student Voice (optional, no names/IDs)
+            <input
+              type="text"
+              maxLength={180}
+              value={anonymousNote}
+              onChange={(e) => setAnonymousNote(e.target.value)}
+              placeholder="e.g., Rotating courts helped our group join"
+            />
+          </label>
+
+          <div>
+            <button type="button" onClick={() => setStep("gap")}>Back to Gap</button>
+            <button type="submit">Save Action &amp; View Progress Check</button>
+          </div>
+        </form>
+      )}
+
+      {step === "progress" && (
+        <div>
+          <h3>3. Later Progress Check (Same Measure, Simulated)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Grade</th>
+                <th>Gender</th>
+                <th>Baseline</th>
+                <th>Follow-up (Simulated)</th>
+                <th>Anonymous Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {records.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.grade}</td>
+                  <td>{r.gender}</td>
+                  <td>{r.baselineAccessPct}%</td>
+                  <td>{r.followupAccessPct !== null ? `${r.followupAccessPct}%` : "Pending check"}</td>
+                  <td>{r.anonymousNotes.length ? r.anonymousNotes.join(" | ") : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div>
+            <button type="button" onClick={() => setStep("action")}>Record Another Action</button>
+            <button type="button" onClick={() => setStep("gap")}>Return to Gap Overview</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
